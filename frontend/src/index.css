@@ -4,4 +4,9 @@
   button{
     @apply cursor-pointer;
   }
+
+  input:not([type="checkbox"]) {
+    @apply border border-gray-300/60 rounded-md px-3 py-2;
+  }
+
 }
