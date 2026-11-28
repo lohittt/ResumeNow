@@ -4,6 +4,8 @@ import { useEffect } from 'react'
 import { ArrowLeftIcon, User,FileText,Briefcase,GraduationCap,FolderIcon,Sparkles, ChevronLeft,ChevronRight} from 'lucide-react'
 import PesonalInfoForm from '../components/PesonalInfoForm'
 import { dummyResumeData } from '../assets/assets'
+import ResumePreview from '../components/ResumePreview'
+import TemplateSelector from '../components/TemplateSelector'
 
 
 const ResumeBuilder = () => {
@@ -70,8 +72,9 @@ const ResumeBuilder = () => {
 
           {/* Section Tabs */}
           <div className='flex justify-between items-center mb-6 border-b border-gray-200 py-2'>
-            <div>
 
+            <div>
+              <TemplateSelector selectedTemplate={resumeData.template} onChange={(template) => setResumeData(prev => ({...prev, template}))}/>
             </div>
             <div className='flex items-center'>
               {activeSectionIndex !== 0 && (
@@ -86,14 +89,17 @@ const ResumeBuilder = () => {
           {/* Form Section */}
           <div className='space-y-6'>
             {activeSection.id === 'personal' && (
-                <PesonalInfoForm data={resumeData.personal_info} onChange={(newData) => setResumeData(prev => ({...prev, personal_info: newData}))} removeBackground={removeBackground} setRemoveBackground={setRemoveBackground}/>
+                <PesonalInfoForm data={resumeData.personal_info} onChange={(newData) => setResumeData(prev => ({...prev, personal_info: newData}))} removeBackground={removeBackground} setRemoveBackground={setRemoveBackground} />
             )}
           </div>
          </div> 
         </div>
         {/*Right Column */}
-        <div>
-
+        <div className='lg:col-span-7 max-lg: mt-6'>
+          <div>
+            {/* --buttons-- */}
+          </div>
+          <ResumePreview data={resumeData} template={resumeData.template} accentColor={resumeData.accent_color} classes="p-6" />
         </div>
       </div>
     </div>
