@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { useNavigate } from 'react-router-dom'
 
 const Navbar = () => {
-    const user ={name:"Lohit"}
+    const user ={name:"Rio"}
     const navigate = useNavigate()
 
     const logoutUser = () => {

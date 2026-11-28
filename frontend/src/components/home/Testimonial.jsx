@@ -63,7 +63,7 @@ const Testimonial = () => {
 
   return (
     <>
-    <div id='testimonials' className="flex flex-col items-center justify-center py-20 px-4 ">
+    <div id='testimonials' className="flex flex-col items-center justify-center py-5 px-4 ">
          <div className="flex items-center text-sm text-green-800 bg-green-400/10 rounded-full px-6 py-1.5 ">
          <BookUserIcon className="size-4 stroke-green-600" width={14} height={14}/>
             <span>Testimonials</span>

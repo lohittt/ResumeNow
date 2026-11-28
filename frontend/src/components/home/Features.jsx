@@ -5,7 +5,7 @@ import Title from './Title';
 const Feature = () => {
     const [isHover, setIsHover] = React.useState(false);
   return (
-    <div id='features' className="flex flex-col  items-center justify-center py-20 px-4 md:px-0">
+    <div id='features' className="flex flex-col  items-center justify-center py-5 px-4 md:px-0">
 
          <div className="flex items-center  text-sm text-green-800 bg-green-400/10 rounded-full px-6 py-1.5">
          <Zap className="size-4 stroke-green-600" width={14} height={14}/>

@@ -63,7 +63,7 @@ const Dashboard = () => {
     <>
     <div>
       <div className="max-w-6xl mx-auto px-4 py-8">
-        <p className="text-gray-700 text-lg sm:text-xl">Welcome, John</p>
+        <p className="text-gray-700 text-lg sm:text-xl">Welcome, Rio</p>
         <div className="mt-4 flex gap-4">
 
           <button onClick={() => setShowCreateResume(true)} className="flex items-center gap-2 bg-white border border-gray-300/60 px-4 py-2 rounded-md hover:bg-gray-100 transition-colors">
@@ -111,7 +111,7 @@ const Dashboard = () => {
           <form onSubmit={uploadResume} onClick={()=> setShowUploadResume(false)} className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
             <div onClick={(e) => e.stopPropagation()} className="bg-white p-6 rounded-md w-96 relative x-0 y-0">
               <h2 className="text-lg font-medium mb-4">Upload Resume</h2>
-              <input onChange={(e)=> {setTitle(e.target.value)}} value={title} type="text" className="w-full border border-gray-300/60 rounded-md px-3 py-2 mb-4" />
+              <input onChange={(e)=> {setTitle(e.target.value)}} value={title} type="text" placeholder="Enter Resume Title" className="w-full border border-gray-300/60 rounded-md px-3 py-2 mb-4" />
               <div>
                 <label htmlFor="resumeUpload" className="text-gray-700 block text-sm">Choose Resume File
                 <div className="flex items-col items-center justify-center gap-2 border group text-slate-400 border-slate-400 border-dashed rounded-md px-3 py-2 mb-4 cursor-pointer hover:bg-gray-100 transition-colors">
