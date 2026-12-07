@@ -1,5 +1,5 @@
 import express from 'express';
-import { registerUser, loginUser, getUserById } from '../controllers/userController.js';
+import { registerUser, loginUser, getUserById, getUserResumes } from '../controllers/userController.js';
 import protect from '../middlewares/authMiddleware.js';
 
 const userRoutes = express.Router();
@@ -7,5 +7,6 @@ const userRoutes = express.Router();
 userRoutes.post('/register', registerUser);
 userRoutes.post('/login', loginUser);
 userRoutes.get('/data',protect, getUserById);
+userRoutes.get('/resumes',protect,getUserResumes);
 
 export default userRoutes;
