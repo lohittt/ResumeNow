@@ -11,11 +11,16 @@ import ProjectForm from '../components/ProjectForm'
 import SkillsForm from '../components/SkillsForm'
 import ResumePreview from '../components/ResumePreview'
 import TemplateSelector from '../components/TemplateSelector'
+import api from '../configs/api'
+import toast from 'react-hot-toast'
+import { useSelector } from 'react-redux'
 
 
 const ResumeBuilder = () => {
 
   const {resumeId} = useParams()
+
+  const {token} = useSelector(state => state.auth)
 
   const [resumeData, setResumeData] = React.useState({
     _id: '',
@@ -31,10 +36,19 @@ const ResumeBuilder = () => {
   })
   
   const loadExistingResume = async () => {
-    const resume = dummyResumeData.find((resume) => resume._id === resumeId)
-    if (resume) {
-      setResumeData(resume)
+    try {
+      const {data} = await api.get(`/api/resumes/get/${resumeId}`, {headers: {Authorization: `Bearer ${token}`}});
+      if(data.resume){
+      const resume = data.resume
+      setResumeData({
+        ...resume,
+        experience: resume.experiences || [],
+        project: resume.projects || [],
+      })
       document.title = resume.title
+    }
+    } catch (error) {
+      toast.error(error?.response?.data?.message || 'Unable to load this resume');
     }
   }
 
@@ -56,8 +70,17 @@ const ResumeBuilder = () => {
       loadExistingResume()
     }, [])
 
-  const changeResumeVisibility = () => {
-    setResumeData({...resumeData, public: !resumeData.public})
+  const changeResumeVisibility = async () => {
+    try{
+      const formData = new FormData();
+      formData.append('resumeId', resumeData._id);
+      formData.append('resumeData', JSON.stringify({public: !resumeData.public}));
+      const {data} = await api.put(`/api/resumes/update/${resumeData._id}`, formData, {headers: {Authorization: `Bearer ${token}`}});
+      setResumeData(prev => ({...prev, public: !prev.public}));
+      toast.success(data.message);
+    }catch(err){
+      toast.error(err?.response?.data?.message || "Something went wrong");
+    }
   }
 
   const handleShare = () => {
@@ -78,6 +101,27 @@ const ResumeBuilder = () => {
     window.print();
   }
 
+  const saveResume = async () => {
+    try{
+      let updatedResumeData = structuredClone(resumeData);
+
+      if(typeof resumeData.personal_info.image === 'object'){
+        delete updatedResumeData.personal_info.image;
+      }
+
+      const formData = new FormData();
+      formData.append('resumeId', resumeData._id);
+      formData.append('resumeData', JSON.stringify(updatedResumeData));
+      removeBackground && formData.append('removeBackground', 'true');
+      typeof resumeData.personal_info.image === 'object' && formData.append('image', resumeData.personal_info.image);
+
+      const {data} = await api.put(`/api/resumes/update/${resumeData._id}`, formData, {headers: {Authorization: `Bearer ${token}`}});
+      setResumeData(prev => ({...prev, ...updatedResumeData}));
+      toast.success(data.message);
+    }catch(error){
+      toast.error(error?.response?.data?.message || "Something went wrong");
+    }
+  }
   return (
     <>
     <div className='max-w-7xl mx-auto px-4 py-6'>
@@ -135,7 +179,7 @@ const ResumeBuilder = () => {
             )}
 
           </div>
-          <button className='bg-gradient-to-br from-green-400 to-green-600 text-gray-100 ring hover:ring green-300 transition-all rounded-md px-4 py-2 mt-6 w-full'>Save Changes</button>
+          <button onClick={() => {toast.promise(saveResume,{loading: 'Saving...', success: 'Changes saved successfully!', error: 'Failed to save changes.'})}} className='bg-gradient-to-br from-green-400 to-green-600 text-gray-100 ring hover:ring green-300 transition-all rounded-md px-4 py-2 mt-6 w-full'>Save Changes</button>
          </div> 
         </div>
         {/*Right Column */}

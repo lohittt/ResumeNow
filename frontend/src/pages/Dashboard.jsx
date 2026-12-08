@@ -1,57 +1,105 @@
-import { FilePenLineIcon, PencilIcon, PlusIcon, TrashIcon, UploadCloud, UploadIcon, XIcon} from 'lucide-react'
+import { FilePenLineIcon, LoaderCircleIcon, PencilIcon, PlusIcon, TrashIcon, UploadCloud, UploadIcon, XIcon} from 'lucide-react'
 import React from 'react'
 import { useState } from 'react'
-import { dummyResumeData } from '../assets/assets'
 import { useNavigate } from 'react-router-dom'
+import { useSelector } from 'react-redux'
+import api from '../configs/api'
+import pdfToText from 'react-pdftotext'
+import toast from 'react-hot-toast'
 
 const Dashboard = () => {
+
+  const {token} = useSelector(state => state.auth)
 
   const colors = ["#F87171", "#FBBF24", "#34D399", "#60A5FA", "#A78BFA", "#F472B6"]
 
   const [ShowCreateResume, setShowCreateResume] = React.useState(false)
-  const [title,setTitle] = useState(null)
+  const [title,setTitle] = useState('')
   const [resume,setResume] = useState(null)
-  const [editResumeId,setEditResumeId] = useState(null)
+  const [editResumeId,setEditResumeId] = useState('')
   const [ShowUploadResume, setShowUploadResume] = React.useState(false)
 
   const [allResumes, setAllResumes] = React.useState([])
+  const [isLoading, setIsLoading] = React.useState(false)
 
   const navigate = useNavigate()
 
   const loadAllResumes = async () => {
-    setAllResumes(dummyResumeData)
+    try{
+      const {data} = await api.get('/api/resumes/all-resumes', {headers: {Authorization: `Bearer ${token}`}})
+      setAllResumes(data.resumes)
+    }catch(err){
+      console.error(err?.response?.data?.message || "Something went wrong");
+    }
+
   }
 
   const createResume = async (e) => {
+   try{
     e.preventDefault();
-    setShowCreateResume(false)
-    navigate(`/app/builder/res123`)
+    const {data} = await api.post('/api/resumes/create', {title}, {headers: {Authorization: `Bearer ${token}`}})
+    setAllResumes(prevResumes => [...prevResumes, data.resume]);
+    setShowCreateResume(false);
+    setTitle('');
+    navigate(`/app/builder/${data.resume._id}`)
+
+   } catch (error) {
+    console.error(error?.response?.data?.message || "Something went wrong");
+   }
   }
 
   const uploadResume = async (e) => {
     e.preventDefault();
-    setShowUploadResume(false)
-    navigate(`/app/builder/res123`)
-  }
+    if (!title.trim() || !resume) {
+      toast.error('Enter a title and choose a PDF resume');
+      return;
+    }
+    if (!resume.name.toLowerCase().endsWith('.pdf')) {
+      toast.error('Please choose a PDF file');
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+        const resumeText = await pdfToText(resume);
+        if (!resumeText.trim()) {
+          throw new Error('No readable text found in this PDF');
+        }
+        const {data} = await api.post('/api/resumes/upload-resume', {title,resumeText}, {headers: {Authorization: `Bearer ${token}`}});
+        setTitle('');
+        setResume(null);
+        setShowUploadResume(false);
+        navigate(`/app/builder/${data.resume._id}`);
+    }catch(error){
+        toast.error(error?.response?.data?.message || error.message || 'Something went wrong');
+    } finally {
+        setIsLoading(false);
+    }
+}
 
   const editTitle = async (e) => {
-    e.preventDefault();
-    if (editResumeId) {
-      setAllResumes(prevResumes => prevResumes.map(resume => {
-        if (resume._id === editResumeId) {
-          return { ...resume, title };
-        }
-        return resume;
-      }));
-      setEditResumeId(null);
-      setTitle(null);
+    try{
+      e.preventDefault();
+      const {data} = await api.put(`/api/resumes/update/`, {resumeId: editResumeId, title}, {headers: {Authorization: `Bearer ${token}`}});
+      setAllResumes(prevResumes => prevResumes.map(resume => resume._id === editResumeId ? {...resume, title: data.resume.title} : resume));
+      setEditResumeId('');
+      setTitle('');
+      toast.success(data.message);
+    }catch(err){
+      toast.error(err?.response?.data?.message || "Something went wrong");
     }
   }
 
   const deleteResume = async (resumeId) => {
-    const confirmDelete = window.confirm("Are you sure you want to delete this resume?");
-    if (confirmDelete) {
-      setAllResumes(prevResumes => prevResumes.filter(resume => resume._id !== resumeId));
+    try{
+      const confirmDelete = window.confirm("Are you sure you want to delete this resume?");
+      if (confirmDelete) {
+        const {data} = await api.delete(`/api/resumes/delete/${resumeId}`, {headers: {Authorization: `Bearer ${token}`}});
+        setAllResumes(prevResumes => prevResumes.filter(resume => resume._id !== resumeId));
+        toast.success(data.message);
+      }
+    }catch(err){
+      toast.error(err?.response?.data?.message || "Something went wrong");
     }
   }
 
@@ -123,10 +171,13 @@ const Dashboard = () => {
                     )}
                 </div>
                 </label>
-                <input id='resumeUpload' type="file" accept=".pdf,.doc,.docx" onChange={(e) => setResume(e.target.files[0])} className="hidden" 
+                <input id='resumeUpload' type="file" accept=".pdf,application/pdf" onChange={(e) => setResume(e.target.files[0] || null)} className="hidden"
                 />
               </div>
-            <button type="submit" className="w-full bg-green-500 text-white px-4 py-2 rounded-md hover:bg-green-600 transition-colors">Upload Resume</button>
+            <button disabled={isLoading} type="submit" className="w-full bg-green-500 text-white px-4 py-2 rounded-md hover:bg-green-600 transition-colors disabled:opacity-50">
+              {isLoading && <LoaderCircleIcon className="ml-2 inline-block animate-spin" size={16} />}
+              {isLoading ? 'Uploading...' : 'Upload Resume'}
+            </button>
               <XIcon className="absolute top-2 right-2 cursor-pointer" onClick={() => { setShowUploadResume(false); setTitle('')}}/>
             </div>
           </form>

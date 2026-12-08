@@ -20,6 +20,36 @@ export const createResume = async(req,res)=>{
     }
 }
 
+export const uploadResume = async(req,res)=>{
+    try{
+        const userId = req.userId;
+        const {title, resumeText} = req.body;
+
+        if(!title?.trim() || !resumeText?.trim()){
+            return res.status(400).json({message: 'Title and resume text are required'});
+        }
+
+        const resume = await Resume.create({
+            userId,
+            title: title.trim(),
+            professional_summary: resumeText.trim()
+        });
+
+        return res.status(201).json({message: 'Resume uploaded successfully', resume});
+    }catch(error){
+        return res.status(400).json({message: error.message});
+    }
+}
+
+export const getAllResumes = async(req,res)=>{
+    try{
+        const resumes = await Resume.find({userId: req.userId}).sort({updatedAt: -1});
+        return res.status(200).json({message: 'Resumes found', resumes});
+    }catch(error){
+        return res.status(400).json({message: error.message});
+    }
+}
+
 //delete a resume
 
 export const deleteResume = async(req,res)=>{
@@ -27,9 +57,12 @@ export const deleteResume = async(req,res)=>{
         const userId = req.userId;
         const {resumeId} = req.params;
 
-        //find the resume
-        const resume = await Resume.findOne({where:{id:resumeId,userId}});
-        return res.status(404).json({message: 'Resume not found'});
+        const resume = await Resume.findOneAndDelete({_id: resumeId, userId});
+        if(!resume){
+            return res.status(404).json({message: 'Resume not found'});
+        }
+
+        return res.status(200).json({message: 'Resume deleted successfully'});
     }catch(error){
         return res.status(400).json({message: error.message});
     }
@@ -85,7 +118,14 @@ export const updateResume = async(req,res)=>{
         const image = req.file;
 
 
-        let resumeDataCopy = JSON.parse(resumeData);
+        let resumeDataCopy;
+
+        if(typeof resumeData === 'string'){
+            resumeDataCopy = await JSON.parse(resumeData);
+        }
+        else{
+            resumeDataCopy = structuredClone(resumeData)
+        }
 
         if(image){
 
